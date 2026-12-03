@@ -26,7 +26,7 @@ done
 find "${dirs[@]}" -type f \( -name '*.c' -o -name '*.h' \) -print0 \
     | xargs -0 -r clang-format --dry-run --Werror
 
-build_and_test ci
+build_and_test debug
 
 step "clang-tidy"
 find src -type f -name '*.c' -print0 | xargs -0 -r clang-tidy -p build-ci --quiet
