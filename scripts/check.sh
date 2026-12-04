@@ -3,8 +3,25 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+usage() {
+    echo "usage: $0 [--full] [--build DIR]   (DIR relative to project root, default: build-debug)" >&2
+    exit "${1:-2}"
+}
+
 full=0
-[[ "${1:-}" == "--full" ]] && full=1
+build_dir=${NNC_BUILD_DIR:-build-debug}
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --full) full=1 ;;
+        --build) [[ $# -ge 2 ]] || usage; build_dir=$2; shift ;;
+        --build=*) build_dir=${1#*=} ;;
+        -h|--help) usage 0 ;;
+        *) echo "unknown arg: $1" >&2; usage ;;
+    esac
+    shift
+done
+
 jobs=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
@@ -28,8 +45,12 @@ find "${dirs[@]}" -type f \( -name '*.c' -o -name '*.h' \) -print0 \
 
 build_and_test debug
 
-step "clang-tidy"
-find src -type f -name '*.c' -print0 | xargs -0 -r clang-tidy -p build-ci --quiet
+step "clang-tidy ($build_dir)"
+if [[ ! -f $build_dir/compile_commands.json ]]; then
+    echo "error: no compile_commands.json in '$build_dir'; configure that build first" >&2
+    exit 1
+fi
+find src -type f -name '*.c' -print0 | xargs -0 -r clang-tidy -p "$build_dir" --quiet
 
 if [[ $full -eq 1 ]]; then
     build_and_test cpu
