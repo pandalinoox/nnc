@@ -50,6 +50,8 @@ function(nnc_apply_dev_options target)
     endif()
 endfunction()
 
+find_package(OpenMP REQUIRED COMPONENTS C)
+
 if(NNC_WITH_OPENCL)
     find_package(OpenCL 3.0 REQUIRED)
     message(STATUS "Using OpenCL ${OpenCL_VERSION_STRING} (target API ${NNC_OPENCL_TARGET_VERSION})")
@@ -95,6 +97,8 @@ if(NNC_SOURCES)
     if(NOT WIN32)
         target_link_libraries(nnc PUBLIC m)
     endif()
+
+    target_link_libraries(nnc PRIVATE OpenMP::OpenMP_C)
 
     if(NNC_WITH_OPENCL)
         target_compile_definitions(nnc
@@ -166,10 +170,10 @@ if(NNC_SOURCES)
 
         if(NNC_WITH_OPENCL)
             set(NNC_PC_CFLAGS "-DNNC_WITH_OPENCL=1 -DCL_TARGET_OPENCL_VERSION=${NNC_OPENCL_TARGET_VERSION}")
-            set(NNC_PC_LIBS_PRIVATE "-lOpenCL -lm")
+            set(NNC_PC_LIBS_PRIVATE "-lOpenCL -lm -fopenmp")
         else()
             set(NNC_PC_CFLAGS "-DNNC_WITH_OPENCL=0")
-            set(NNC_PC_LIBS_PRIVATE "-lm")
+            set(NNC_PC_LIBS_PRIVATE "-lm -fopenmp")
         endif()
 
         if(BUILD_SHARED_LIBS)

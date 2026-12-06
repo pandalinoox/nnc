@@ -38,7 +38,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake pkg-config clang-tidy \
+            cmake pkg-config clang-tidy libomp-dev \
             ocl-icd-opencl-dev opencl-headers
 
       - name: Configure
