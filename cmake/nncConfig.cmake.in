@@ -4,6 +4,8 @@ include(CMakeFindDependencyMacro)
 
 set(nnc_WITH_OPENCL @NNC_WITH_OPENCL@)
 
+find_dependency(OpenMP COMPONENTS C)
+
 if(nnc_WITH_OPENCL)
     find_dependency(OpenCL 3.0)
 endif()
